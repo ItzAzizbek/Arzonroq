@@ -56,7 +56,9 @@ const Waitlist: React.FC = () => {
     <div className="container">
       {/* Logo/Brand */}
       <div className="header">
-        <h1 className="logo">Arzonroq</h1>
+        <div className="logo-container">
+          <img src="/logo.png" style={{ width: '100%', height: '250px' }} alt="Arzonroq" className="header-logo" />
+        </div>
         <div className="divider"></div>
       </div>
 

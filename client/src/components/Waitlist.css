@@ -10,11 +10,22 @@
   margin-bottom: 3rem;
 }
 
-.logo {
-  font-size: 3.5rem;
-  font-weight: 600;
-  color: var(--primary);
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   margin-bottom: 0.5rem;
+}
+
+.header-logo {
+  max-width: 280px;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(232, 139, 104, 0.2));
+  transition: transform 0.3s ease;
+}
+
+.header-logo:hover {
+  transform: scale(1.05);
 }
 
 .divider {
