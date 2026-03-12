@@ -4,7 +4,6 @@ import './Waitlist.css';
 const Waitlist: React.FC = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
 
   const formatPhoneNumber = (input: string) => {
     // Remove all non-digits
@@ -42,7 +41,6 @@ const Waitlist: React.FC = () => {
     // Log the data (in production, you would send this to a backend)
     console.log('Waitlist submission:', {
       phone,
-      message,
       timestamp: new Date().toISOString()
     });
 
@@ -51,7 +49,6 @@ const Waitlist: React.FC = () => {
 
   const handleReset = () => {
     setPhone('');
-    setMessage('');
     setShowSuccess(false);
   };
 
@@ -70,7 +67,7 @@ const Waitlist: React.FC = () => {
             <div className="card-header">
               <h2 className="card-title">Tez kunda ishga tushadi</h2>
               <p className="card-description">
-                Birinchilardan bo'lib xabardor bo'ling! Telefon raqamingiz va xabaringizni qoldiring.
+                Birinchilardan bo'lib xabardor bo'ling! Telefon raqamingizni qoldiring.
               </p>
             </div>
 
@@ -86,18 +83,6 @@ const Waitlist: React.FC = () => {
                   onChange={handlePhoneChange}
                   required
                 />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="message">Xabar</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  placeholder="Bizga qanday xizmat kerak bo'ladi yoki takliflaringiz..."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                ></textarea>
               </div>
 
               <button type="submit" className="button">
