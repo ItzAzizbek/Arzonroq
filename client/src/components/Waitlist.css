@@ -132,6 +132,13 @@ textarea:focus {
   justify-content: center;
 }
 
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+  box-shadow: none;
+}
+
 .button:hover {
   background-color: var(--primary-hover);
   transform: translateY(-2px);
@@ -160,6 +167,12 @@ textarea:focus {
   padding-top: 1.5rem;
   border-top: 1px solid var(--border);
   text-align: center;
+}
+
+.form-error {
+  margin-bottom: 1rem;
+  color: #d14343;
+  font-size: 0.9rem;
 }
 
 .footer-note p {

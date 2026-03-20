@@ -1,9 +1,50 @@
 import React, { useState, type ChangeEvent, type FormEvent } from 'react';
 import './Waitlist.css';
 
+const TELEGRAM_BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+const TELEGRAM_CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+
+const normalizePhoneNumber = (value: string) => {
+  let digits = value.replace(/\D/g, '');
+
+  if (digits.startsWith('998')) {
+    digits = digits.substring(3);
+  }
+
+  if (digits.length !== 9) {
+    throw new Error('Telefon raqamini to\'liq kiriting.');
+  }
+
+  return `+998${digits}`;
+};
+
+const sendToTelegram = async (phoneNumber: string) => {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    throw new Error('Telegram sozlamalari topilmadi. Admin bilan bog\'laning.');
+  }
+
+  const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      chat_id: TELEGRAM_CHAT_ID,
+      text: `New waitlist signup\nPhone: ${phoneNumber}\nTime: ${new Date().toISOString()}`,
+    }),
+  });
+
+  const data = (await response.json()) as { ok?: boolean; description?: string };
+  if (!response.ok || !data.ok) {
+    throw new Error(data.description ?? 'Telegramga yuborishda xatolik yuz berdi.');
+  }
+};
+
 const Waitlist: React.FC = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [phone, setPhone] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const formatPhoneNumber = (input: string) => {
     // Remove all non-digits
@@ -35,16 +76,21 @@ const Waitlist: React.FC = () => {
     setPhone(formatted);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    
-    // Log the data (in production, you would send this to a backend)
-    console.log('Waitlist submission:', {
-      phone,
-      timestamp: new Date().toISOString()
-    });
 
-    setShowSuccess(true);
+    setSubmitError('');
+    setIsSubmitting(true);
+
+    try {
+      const normalizedPhoneNumber = normalizePhoneNumber(phone);
+      await sendToTelegram(normalizedPhoneNumber);
+      setShowSuccess(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Xatolik yuz berdi, qaytadan urinib ko\'ring.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -87,8 +133,10 @@ const Waitlist: React.FC = () => {
                 />
               </div>
 
-              <button type="submit" className="button">
-                Ro'yxatga qo'shilish
+              {submitError && <p className="form-error">{submitError}</p>}
+
+              <button type="submit" className="button" disabled={isSubmitting}>
+                {isSubmitting ? 'Yuborilmoqda...' : 'Ro\'yxatga qo\'shilish'}
               </button>
             </form>
 
